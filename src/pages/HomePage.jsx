@@ -57,6 +57,14 @@ const tracks = [
     linkText: 'Research guidance',
     to: PAGE_META.phd.path,
   },
+  {
+    label: 'Businesses',
+    title: 'Websites, software & tech consulting',
+    text: 'Website development, custom software and web apps, AI and cloud solutions, and technology advice.',
+    price: <>Quoted per project</>,
+    linkText: 'Business services',
+    to: PAGE_META.business.path,
+  },
 ]
 
 const kit = [
@@ -158,7 +166,7 @@ export function HomePage() {
 
       <section className="home-section">
         <h2 className="section-heading">Choose your track</h2>
-        <div className="card-grid card-grid-3">
+        <div className="card-grid card-grid-4 grid-4-2-1">
           {tracks.map((track) => (
             <Link className="track-card" to={track.to} key={track.label}>
               <span className="card-label">{track.label}</span>

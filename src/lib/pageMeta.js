@@ -49,6 +49,12 @@ export const PAGE_META = {
     description:
       'Thesis-level M.Tech CSE projects in Kakinada with research paper mentoring, similarity check, thesis documentation, PPT and viva preparation. From ₹10,000.',
   },
+  business: {
+    path: '/web-development-it-consulting',
+    title: 'Website Development & IT Consulting in Kakinada',
+    description:
+      'Website development, custom software and web apps, AI and cloud solutions, and technology consulting for businesses in Kakinada. Quoted per project.',
+  },
   phd: {
     path: '/phd-research-guidance',
     title: 'PhD Research Guidance for CSE Scholars in Kakinada',
@@ -62,4 +68,13 @@ export const LANDING_PAGE_KEYS = ['btech', 'mtech', 'phd']
 
 // Public pages that scripts/route-pages.mjs prerenders, in sitemap order.
 // Each needs a rewrite in netlify.toml and an entry in the sitemap.
-export const PRERENDERED_PAGES = ['home', 'catalog', 'btech', 'mtech', 'phd', 'inquire', 'contact']
+export const PRERENDERED_PAGES = [
+  'home',
+  'catalog',
+  'btech',
+  'mtech',
+  'phd',
+  'business',
+  'inquire',
+  'contact',
+]

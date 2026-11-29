@@ -19,13 +19,17 @@ export function ContactPage() {
             <p className="eyebrow">Contact us</p>
             <h1 className="page-title">We&apos;d love to hear from you</h1>
             <p className="page-lead">
-              Have a general question about our mentorship studio, pricing, or
-              process? Reach out and we&apos;ll get back to you shortly. For
-              project-specific requests, use the{' '}
+              Have a general question about our mentorship, technology
+              services, pricing, or process? Reach out and we&apos;ll get back
+              to you shortly. Students with a project request can use the{' '}
               <Link className="text-link" to="/inquire">
                 inquiry form
-              </Link>{' '}
-              instead.
+              </Link>
+              , and businesses can{' '}
+              <Link className="text-link" to={`${PAGE_META.business.path}#enquiry`}>
+                send a project enquiry
+              </Link>
+              .
             </p>
           </div>
           <div className="contact-tiles">

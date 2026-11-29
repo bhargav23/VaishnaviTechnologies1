@@ -56,6 +56,11 @@
   status = 200
 
 [[redirects]]
+  from = "/web-development-it-consulting"
+  to = "/route-pages/business.html"
+  status = 200
+
+[[redirects]]
   from = "/inquire"
   to = "/route-pages/inquire.html"
   status = 200

@@ -60,3 +60,50 @@ export const addOns = [
   ['Journal selection & submission guidance', '₹5,000 – ₹15,000'],
   ['Rush delivery (under 5 days)', '+20% of base price'],
 ]
+
+// Technology services for businesses (src/pages/BusinessPage.jsx). The key is
+// what the enquiry form's "What do you need?" select stores; labels can change.
+export const businessServices = [
+  {
+    key: 'website',
+    label: 'Website development',
+    title: 'Websites that bring in enquiries',
+    description:
+      'Business websites and landing pages that load fast on phones, show up on Google, and send enquiries straight to you.',
+  },
+  {
+    key: 'software',
+    label: 'Custom software & web apps',
+    title: 'Software built around how you work',
+    description:
+      'Booking and order systems, dashboards, admin portals, and internal tools, built for your process instead of a generic template.',
+  },
+  {
+    key: 'ai',
+    label: 'AI & machine learning',
+    title: 'Put your data to work',
+    description:
+      'Image recognition, prediction, document processing, and automation of repetitive work, from first prototype to working system.',
+  },
+  {
+    key: 'cloud',
+    label: 'Cloud & DevOps',
+    title: 'Reliable hosting and deployment',
+    description:
+      'Move your applications to the cloud and set up automated deployments, monitoring, and backups.',
+  },
+  {
+    key: 'consulting',
+    label: 'Technology consulting',
+    title: 'Advice before you spend',
+    description:
+      'An outside view on which tools to use, what to build or buy, and how to plan a technology project, plus reviews of systems you already have.',
+  },
+]
+
+export const businessSteps = [
+  ['Tell us what you need', 'Share your goal, budget range, and timeline using the form or on WhatsApp.'],
+  ['Get a clear proposal', 'We reply with the scope, timeline, and a quote before any work starts.'],
+  ['Build with check-ins', 'You see the work as it progresses and give feedback along the way.'],
+  ['Launch', 'We put it live and show your team how to use it.'],
+]

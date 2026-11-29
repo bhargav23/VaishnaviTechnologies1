@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout.jsx'
 import { ProtectedRoute } from './components/ProtectedRoute.jsx'
+import { BusinessPage } from './pages/BusinessPage.jsx'
 import { CatalogPage } from './pages/CatalogPage.jsx'
 import { ContactPage } from './pages/ContactPage.jsx'
 import { HomePage } from './pages/HomePage.jsx'
@@ -39,6 +40,7 @@ function App() {
         <Route path="/project/:projectId" element={<ProjectPage />} />
         <Route path="/inquire" element={<InquirePage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path={PAGE_META.business.path} element={<BusinessPage />} />
         {LANDING_PAGE_KEYS.map((key) => (
           // The key makes React start fresh (form degree, project list) when
           // moving between landing pages.
