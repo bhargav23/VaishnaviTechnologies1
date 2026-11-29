@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth.js'
 import { trackContactClick } from '../lib/analytics.js'
 import { BUSINESS, CONTACT, whatsappUrl } from '../lib/constants.js'
+import { PAGE_META } from '../lib/pageMeta.js'
 import { isSupabaseConfigured } from '../lib/supabase.js'
 import { CloseIcon, MenuIcon, PhoneIcon, WhatsAppIcon } from './Icons.jsx'
 
@@ -31,6 +32,7 @@ export function Layout() {
   const { user, isAdmin, profileError, refreshProfile, signOut } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
+  const { pathname } = useLocation()
   useScrollToHash()
 
   return (
@@ -63,6 +65,9 @@ export function Layout() {
           >
             <NavLink to="/catalog" className={navLinkClass} onClick={closeMenu}>
               Catalog
+            </NavLink>
+            <NavLink to={PAGE_META.business.path} className={navLinkClass} onClick={closeMenu}>
+              For businesses
             </NavLink>
             <Link to="/#how" className="nav-link" onClick={closeMenu}>
               How it works
@@ -155,8 +160,8 @@ export function Layout() {
                 loading="lazy"
               />
               <p className="muted">
-                B.Tech, M.Tech and PhD project and research mentorship —
-                development, documentation, and viva preparation.
+                B.Tech, M.Tech and PhD project and research mentorship, plus
+                websites, software, and technology consulting for businesses.
               </p>
             </div>
 
@@ -184,6 +189,24 @@ export function Layout() {
                     <Link to="/auth">Sign in</Link>
                   </li>
                 )}
+              </ul>
+            </div>
+
+            <div className="footer-col">
+              <h2>Services</h2>
+              <ul className="footer-links">
+                <li>
+                  <Link to={PAGE_META.btech.path}>B.Tech CSE projects</Link>
+                </li>
+                <li>
+                  <Link to={PAGE_META.mtech.path}>M.Tech CSE projects</Link>
+                </li>
+                <li>
+                  <Link to={PAGE_META.phd.path}>PhD research guidance</Link>
+                </li>
+                <li>
+                  <Link to={PAGE_META.business.path}>Web development & IT consulting</Link>
+                </li>
               </ul>
             </div>
 
@@ -266,7 +289,11 @@ export function Layout() {
           <PhoneIcon size={16} />
           Call
         </a>
-        <Link className="button-primary" to="/inquire">
+        {/* On the business page, go to its enquiry form instead of the student one. */}
+        <Link
+          className="button-primary"
+          to={pathname === PAGE_META.business.path ? `${pathname}#enquiry` : '/inquire'}
+        >
           Inquire
         </Link>
       </nav>

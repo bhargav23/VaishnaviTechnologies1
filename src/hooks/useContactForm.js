@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuth } from './useAuth.js'
 import { trackLead } from '../lib/analytics.js'
 import { friendlyInsertError, looksLikeBot } from '../lib/formGuards.js'
+import { businessServices } from '../lib/siteContent.js'
 import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
 
 const EMPTY_FORM = {
@@ -10,15 +11,29 @@ const EMPTY_FORM = {
   phone: '',
   subject: '',
   message: '',
+  // Business enquiries only (see BusinessPage.jsx):
+  company: '',
+  service: '',
+  heardFrom: '',
   website: '', // honeypot: hidden from people, filled in by bots
 }
 
+// Business enquiries are stored as contact messages whose subject names the
+// service and company, e.g. "Business enquiry: Website development — Sai Clinic".
+function businessSubject(form) {
+  const service =
+    businessServices.find(({ key }) => key === form.service)?.label ?? 'Something else'
+  const company = form.company.trim()
+  return `Business enquiry: ${service}${company ? ` — ${company}` : ''}`.slice(0, 150)
+}
+
 /**
- * State and submit logic for the Contact page form. Messages are saved to
- * the inquiries table with source 'contact', so they show up in
- * Admin → Inquiries alongside mentorship requests.
+ * State and submit logic for the Contact page form and the business enquiry
+ * form (kind 'business'). Messages are saved to the inquiries table with
+ * source 'contact', so they show up in Admin → Inquiries alongside
+ * mentorship requests.
  */
-export function useContactForm() {
+export function useContactForm({ kind = 'contact' } = {}) {
   const { user, profile } = useAuth()
   const [form, setForm] = useState(EMPTY_FORM)
   const [prefilledFor, setPrefilledFor] = useState(null)
@@ -61,21 +76,39 @@ export function useContactForm() {
 
     setSubmitting(true)
     try {
-      const { error: insertError } = await supabase.from('inquiries').insert({
+      const isBusiness = kind === 'business'
+      const message = {
         student_id: user?.id ?? null,
         source: 'contact',
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim() || null,
-        subject: form.subject.trim() || null,
+        subject: isBusiness ? businessSubject(form) : form.subject.trim() || null,
         message: form.message.trim(),
         status: 'pending',
-      })
+      }
+      if (form.heardFrom) {
+        message.heard_from = form.heardFrom
+      }
+      let { error: insertError } = await supabase.from('inquiries').insert(message)
+      // PGRST204: no heard_from column yet; see useInquiryForm.js.
+      if (insertError?.code === 'PGRST204' && 'heard_from' in message) {
+        delete message.heard_from
+        ;({ error: insertError } = await supabase.from('inquiries').insert(message))
+      }
       if (insertError) {
         setError(friendlyInsertError(insertError))
         return
       }
-      trackLead({ request_type: 'contact_form' })
+      trackLead(
+        isBusiness
+          ? {
+              request_type: 'business_enquiry',
+              service: form.service || 'other',
+              heard_from: form.heardFrom || 'not_given',
+            }
+          : { request_type: 'contact_form' },
+      )
       setSuccess(true)
       setForm((current) => ({ ...current, subject: '', message: '' }))
     } catch (submitError) {
