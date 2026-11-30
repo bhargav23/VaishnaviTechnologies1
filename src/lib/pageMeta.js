@@ -14,15 +14,15 @@ export function fullTitle(title) {
 export const PAGE_META = {
   home: {
     path: '/',
-    title: 'B.Tech, M.Tech & PhD CSE Project Mentorship',
+    title: 'B.Tech, M.Tech & PhD CSE Projects in Kakinada',
     description:
-      'CSE project and research mentorship in Kakinada for B.Tech, M.Tech and PhD students: catalog, custom-built and guided projects with documentation, PPT and viva preparation. Transparent pricing.',
+      'Final year B.Tech and M.Tech CSE projects and PhD research guidance in Kakinada: source code, report, PPT and viva preparation. Projects from ₹1,500.',
   },
   catalog: {
     path: '/catalog',
-    title: 'Project Catalog',
+    title: 'CSE Final Year Project Ideas for B.Tech & M.Tech',
     description:
-      'Browse B.Tech and M.Tech CSE project options by degree, domain, and keyword — with code, documentation, and viva support included.',
+      'Browse B.Tech and M.Tech CSE final year project ideas in machine learning, web development, cyber security and more, with code, report, PPT and viva support.',
   },
   inquire: {
     path: '/inquire',
@@ -32,9 +32,9 @@ export const PAGE_META = {
   },
   contact: {
     path: '/contact',
-    title: 'Contact Us',
+    title: 'Contact Us & Directions, Kakinada',
     description:
-      'Get in touch with Vaishnavi Technologies for questions about pricing, process, or general B.Tech, M.Tech and PhD project mentorship enquiries.',
+      'Call, WhatsApp or visit Vaishnavi Technologies in Cheediga, Kakinada (Mon–Sat, 10 AM – 7 PM) about B.Tech, M.Tech and PhD projects or business services.',
   },
   // Landing pages for what students search for (see src/pages/LandingPage.jsx).
   btech: {
@@ -61,6 +61,36 @@ export const PAGE_META = {
     description:
       'Research guidance for computer science PhD scholars: problem selection, literature review, experiment design, paper mentoring, journal selection and thesis preparation.',
   },
+}
+
+const DEGREE_NAMES = { btech: 'B.Tech', mtech: 'M.Tech', phd: 'PhD' }
+
+function truncate(text, maxLength) {
+  if (!text || text.length <= maxLength) {
+    return text
+  }
+  return `${text.slice(0, maxLength - 1).trimEnd()}…`
+}
+
+/**
+ * Title and description for a catalog project page, e.g. "Crop Disease
+ * Detection Using Deep Learning – B.Tech Machine Learning Project". Used by
+ * the page itself and by scripts/route-pages.mjs; the fallback in
+ * netlify/functions/project-preview.mjs builds the same title, so keep the
+ * two in step.
+ */
+export function projectMeta(project) {
+  const degree = DEGREE_NAMES[project.degree_level] ?? String(project.degree_level ?? '').toUpperCase()
+  const kind = [degree, project.domain, 'Project'].filter(Boolean).join(' ')
+  return {
+    path: `/project/${project.id}`,
+    title: `${project.title} – ${kind}`,
+    description: truncate(
+      project.abstract ||
+        `${kind} with source code, report, PPT and viva preparation from Vaishnavi Technologies.`,
+      155,
+    ),
+  }
 }
 
 // Landing pages, in display order (content in src/pages/LandingPage.jsx).

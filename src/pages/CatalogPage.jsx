@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRightIcon, SearchIcon, WhatsAppIcon } from '../components/Icons.jsx'
+import { StructuredData } from '../components/StructuredData.jsx'
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { useInitialData } from '../lib/initialData.js'
 import { PAGE_META } from '../lib/pageMeta.js'
 import { trackContactClick } from '../lib/analytics.js'
 import { DEGREE_OPTIONS, degreeLabel, whatsappUrl } from '../lib/constants.js'
+import { breadcrumbSchema, graph } from '../lib/structuredData.js'
 import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
 
 const PAGE_SIZE = 6
+
+const structuredData = graph(breadcrumbSchema([['Project catalog', PAGE_META.catalog.path]]))
 
 function uniqueDomains(rows) {
   return Array.from(new Set(rows.map((row) => row.domain).filter(Boolean))).sort((a, b) =>
@@ -131,6 +135,7 @@ export function CatalogPage() {
 
   return (
     <>
+      <StructuredData data={structuredData} />
       <section className="bleed page-band">
         <div className="container page-band-inner">
           <div className="intro-heading">

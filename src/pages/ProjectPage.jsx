@@ -1,16 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { CheckIcon } from '../components/Icons.jsx'
+import { StructuredData } from '../components/StructuredData.jsx'
 import { PROJECT_PACKAGES, degreeLabel, isUuid } from '../lib/constants.js'
+import { useInitialData } from '../lib/initialData.js'
+import { PAGE_META, projectMeta } from '../lib/pageMeta.js'
+import { breadcrumbSchema, graph } from '../lib/structuredData.js'
 import { isSupabaseConfigured, supabase } from '../lib/supabase.js'
-
-function truncate(text, maxLength) {
-  if (!text || text.length <= maxLength) {
-    return text
-  }
-  return `${text.slice(0, maxLength - 1).trimEnd()}…`
-}
 
 function NotFoundMessage() {
   return (
@@ -36,9 +33,16 @@ export function ProjectPage() {
   // A malformed ID can never match a project; skip the query (Supabase would
   // reject it with a raw "invalid input syntax for type uuid" error).
   const validId = isUuid(projectId)
-  const [project, setProject] = useState(null)
-  const [loading, setLoading] = useState(isSupabaseConfigured)
+  // The prerendered page (scripts/route-pages.mjs) carries the project as it
+  // was at build time, so it shows (and search engines see) the project
+  // straight away; the effect below then loads the live copy.
+  const initialProject = useInitialData('project')
+  const builtProject = initialProject?.id === projectId ? initialProject : null
+  const [project, setProject] = useState(builtProject)
+  const [loading, setLoading] = useState(isSupabaseConfigured && !builtProject)
   const [error, setError] = useState('')
+  // With the build-time copy on screen, a failed refresh can stay quiet.
+  const quietRefresh = useRef(Boolean(builtProject))
 
   useEffect(() => {
     if (!validId || !isSupabaseConfigured || !supabase) {
@@ -58,11 +62,12 @@ export function ProjectPage() {
         return
       }
 
-      if (queryError) {
-        setError('We could not load this project right now. Please try again shortly.')
-      } else {
+      if (!queryError) {
         setProject(data)
+      } else if (!quietRefresh.current) {
+        setError('We could not load this project right now. Please try again shortly.')
       }
+      quietRefresh.current = false
       setLoading(false)
     }
 
@@ -72,9 +77,10 @@ export function ProjectPage() {
     }
   }, [projectId, validId])
 
+  const meta = project ? projectMeta(project) : null
   useDocumentMeta({
-    title: project ? `${project.title} (${degreeLabel(project.degree_level)} ${project.domain})` : 'Project Details',
-    description: project ? truncate(project.abstract, 155) : undefined,
+    title: meta ? meta.title : 'Project Details',
+    description: meta?.description,
     path: `/project/${projectId}`,
     noindex: !project,
   })
@@ -96,9 +102,16 @@ export function ProjectPage() {
   }
 
   const pkg = PROJECT_PACKAGES[project.degree_level] ?? PROJECT_PACKAGES.btech
+  const structuredData = graph(
+    breadcrumbSchema([
+      ['Project catalog', PAGE_META.catalog.path],
+      [project.title, meta.path],
+    ]),
+  )
 
   return (
     <section className="project-layout">
+      <StructuredData data={structuredData} />
       <article className="card project-hero-card">
         <div className="card-meta">
           {project.degree_level ? (

@@ -11,11 +11,13 @@ import {
   WhatsAppIcon,
 } from '../components/Icons.jsx'
 import { InquiryForm } from '../components/InquiryForm.jsx'
+import { StructuredData } from '../components/StructuredData.jsx'
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { PAGE_META } from '../lib/pageMeta.js'
 import { trackContactClick } from '../lib/analytics.js'
 import { BUSINESS, CONTACT, whatsappUrl } from '../lib/constants.js'
 import { addOns, projectTiers, researchStages, services } from '../lib/siteContent.js'
+import { faqSchema, graph, websiteSchema } from '../lib/structuredData.js'
 
 const heroHighlights = [
   'Source code, report & PPT',
@@ -109,11 +111,14 @@ const faqs = [
   ],
 ]
 
+const structuredData = graph(websiteSchema(), faqSchema(faqs))
+
 export function HomePage() {
   useDocumentMeta(PAGE_META.home)
 
   return (
     <div className="home">
+      <StructuredData data={structuredData} />
       <section className="bleed home-hero">
         <div className="container hero-grid">
           <div className="hero-copy">

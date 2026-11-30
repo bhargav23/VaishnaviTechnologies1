@@ -8,6 +8,7 @@ import {
   WhatsAppIcon,
 } from '../components/Icons.jsx'
 import { InquiryForm } from '../components/InquiryForm.jsx'
+import { StructuredData } from '../components/StructuredData.jsx'
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { trackContactClick } from '../lib/analytics.js'
 import { BUSINESS, CONTACT, PROJECT_PACKAGES, whatsappUrl } from '../lib/constants.js'
@@ -15,6 +16,7 @@ import { useInitialData } from '../lib/initialData.js'
 import { LANDING_PAGE_KEYS, PAGE_META } from '../lib/pageMeta.js'
 import { supabase } from '../lib/supabase.js'
 import { addOns, projectTiers, researchStages, services } from '../lib/siteContent.js'
+import { breadcrumbSchema, faqSchema, graph, serviceSchema } from '../lib/structuredData.js'
 
 const pickAddOns = (...names) => addOns.filter(([name]) => names.includes(name))
 const pickTiers = (...names) => projectTiers.filter((tier) => names.includes(tier.tier))
@@ -22,10 +24,18 @@ const pickTiers = (...names) => projectTiers.filter((tier) => names.includes(tie
 const locationAnswer = `We're in ${BUSINESS.addressLine1} ${BUSINESS.addressLine2}, open ${BUSINESS.hoursLong}. You can also start on WhatsApp or with the form on this page.`
 
 // One entry per landing page. Titles and descriptions live in pageMeta.js;
-// everything here is page content. Keep prices in step with siteContent.js.
+// everything here is page content. Keep prices (including the rupee amounts
+// in `service`, which search engines read) in step with siteContent.js.
 const LANDING_PAGES = {
   btech: {
     degree: 'btech',
+    crumb: 'B.Tech CSE projects',
+    service: {
+      name: 'B.Tech CSE & IT final year projects',
+      serviceType: 'Academic project mentorship',
+      lowPrice: 1500,
+      highPrice: 8000,
+    },
     eyebrow: 'B.Tech CSE / IT projects · Kakinada',
     heading: 'B.Tech final year projects you can explain in your viva.',
     lead: 'Mini and major projects for 3rd and 4th year CSE and IT students. Start from a tested project in our catalog, get one built around your requirement, or build it yourself with our guidance.',
@@ -71,6 +81,13 @@ const LANDING_PAGES = {
   },
   mtech: {
     degree: 'mtech',
+    crumb: 'M.Tech CSE projects',
+    service: {
+      name: 'M.Tech CSE projects and thesis guidance',
+      serviceType: 'Academic project mentorship',
+      // "₹10,000 – ₹30,000+": no upper limit.
+      lowPrice: 10000,
+    },
     eyebrow: 'M.Tech CSE projects · Kakinada',
     heading: 'M.Tech CSE projects and thesis guidance.',
     lead: 'Research-oriented implementations for your M.Tech thesis, with research paper mentoring, journal selection support, thesis documentation, and viva preparation.',
@@ -109,6 +126,12 @@ const LANDING_PAGES = {
   },
   phd: {
     degree: 'phd',
+    crumb: 'PhD research guidance',
+    // Quoted based on scope, so no price.
+    service: {
+      name: 'PhD research guidance for CSE scholars',
+      serviceType: 'Research guidance',
+    },
     eyebrow: 'PhD research guidance · Computer science',
     heading: 'Research guidance for CSE PhD scholars.',
     lead: 'Support at the stage you need it — from choosing a research problem to publishing papers and preparing your thesis.',
@@ -243,9 +266,15 @@ export function LandingPage({ pageKey }) {
   useDocumentMeta(meta)
 
   const otherPages = LANDING_PAGE_KEYS.filter((key) => key !== pageKey)
+  const structuredData = graph(
+    serviceSchema({ ...page.service, description: page.lead, path: meta.path }),
+    faqSchema(page.faqs),
+    breadcrumbSchema([[page.crumb, meta.path]]),
+  )
 
   return (
     <div className="home">
+      <StructuredData data={structuredData} />
       <section className="bleed home-hero">
         <div className="container hero-grid">
           <div className="hero-copy">

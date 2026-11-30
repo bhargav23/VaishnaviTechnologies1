@@ -46,11 +46,25 @@ function replaceMeta(html, selector, content) {
   )
 }
 
+function truncate(text, maxLength) {
+  if (!text || text.length <= maxLength) {
+    return text
+  }
+  return `${text.slice(0, maxLength - 1).trimEnd()}…`
+}
+
+// Same title and description as projectMeta() in src/lib/pageMeta.js; keep
+// the two in step.
 function updateProjectMetadata(html, project, projectUrl) {
-  const title = `${project.title} | Vaishnavi Technologies`
-  const description =
+  const degree =
+    DEGREE_LABELS[project.degree_level] ?? String(project.degree_level ?? '').toUpperCase()
+  const kind = [degree, project.domain, 'Project'].filter(Boolean).join(' ')
+  const title = `${project.title} – ${kind} | Vaishnavi Technologies`
+  const description = truncate(
     project.abstract ||
-    `${DEGREE_LABELS[project.degree_level] ?? String(project.degree_level ?? '').toUpperCase()} ${project.domain} academic project with mentorship from Vaishnavi Technologies.`
+      `${kind} with source code, report, PPT and viva preparation from Vaishnavi Technologies.`,
+    155,
+  )
 
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`)
   html = replaceMeta(html, 'name="description"', description)
@@ -122,6 +136,20 @@ export default async (request) => {
 
   if (!project) {
     return htmlResponse(html, { status: 404 })
+  }
+
+  // The page the last deploy built for this project, with its content in the
+  // HTML (scripts/route-pages.mjs). A missing file comes back as the 404
+  // page, so anything but a 200 means this project is newer than the deploy.
+  try {
+    const builtPage = await fetch(
+      new URL(`/route-pages/project/${projectId.toLowerCase()}.html`, requestUrl.origin),
+    )
+    if (builtPage.ok) {
+      return htmlResponse(await builtPage.text(), { cacheControl: 'public, max-age=60' })
+    }
+  } catch {
+    // Fall back to the shell below.
   }
 
   html = updateProjectMetadata(

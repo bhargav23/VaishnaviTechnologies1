@@ -7,12 +7,14 @@ import {
   PhoneIcon,
   WhatsAppIcon,
 } from '../components/Icons.jsx'
+import { StructuredData } from '../components/StructuredData.jsx'
 import { useContactForm } from '../hooks/useContactForm.js'
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { trackContactClick } from '../lib/analytics.js'
 import { BUSINESS, CONTACT, whatsappUrl } from '../lib/constants.js'
 import { LANDING_PAGE_KEYS, PAGE_META } from '../lib/pageMeta.js'
 import { businessServices, businessSteps } from '../lib/siteContent.js'
+import { breadcrumbSchema, faqSchema, graph, serviceSchema } from '../lib/structuredData.js'
 
 const faqs = [
   [
@@ -135,11 +137,26 @@ function BusinessEnquiryForm() {
   )
 }
 
+// Quoted per project, so no price.
+const structuredData = graph(
+  serviceSchema({
+    name: 'Website development and IT consulting',
+    serviceType: 'Website development and technology consulting',
+    description:
+      'Website development, custom software and web apps, AI and machine learning, cloud and DevOps, and technology consulting for businesses.',
+    path: PAGE_META.business.path,
+    offers: businessServices.map((service) => [service.label, service.description]),
+  }),
+  faqSchema(faqs),
+  breadcrumbSchema([['Web development & IT consulting', PAGE_META.business.path]]),
+)
+
 export function BusinessPage() {
   useDocumentMeta(PAGE_META.business)
 
   return (
     <div className="home">
+      <StructuredData data={structuredData} />
       <section className="bleed home-hero">
         <div className="container hero-grid">
           <div className="hero-copy">

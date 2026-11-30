@@ -31,8 +31,9 @@ export default async (request) => {
   }
 
   const projectsUrl = new URL('/rest/v1/projects', supabaseUrl)
-  projectsUrl.searchParams.set('select', 'id')
+  projectsUrl.searchParams.set('select', 'id,created_at')
   projectsUrl.searchParams.set('is_active', 'eq.true')
+  projectsUrl.searchParams.set('order', 'created_at.desc')
 
   const response = await fetch(projectsUrl, {
     headers: {
@@ -47,16 +48,25 @@ export default async (request) => {
     })
   }
 
-  const projectIds = (await response.json()).map((project) => project.id)
+  const projects = await response.json()
+
+  // lastmod tells search engines when a page last changed. Projects have no
+  // "updated" time, so this is when the project was added.
+  const lastmod = (createdAt) => {
+    const date = createdAt ? new Date(createdAt) : null
+    return date && !Number.isNaN(date.getTime())
+      ? `\n    <lastmod>${date.toISOString().slice(0, 10)}</lastmod>`
+      : ''
+  }
 
   const urls = [
     ...staticPaths.map(
       ([path, changefreq, priority]) =>
         `  <url>\n    <loc>${xmlEscape(new URL(path, origin).href)}</loc>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`,
     ),
-    ...projectIds.map(
-      (id) =>
-        `  <url>\n    <loc>${xmlEscape(new URL(`/project/${encodeURIComponent(id)}`, origin).href)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
+    ...projects.map(
+      (project) =>
+        `  <url>\n    <loc>${xmlEscape(new URL(`/project/${encodeURIComponent(project.id)}`, origin).href)}</loc>${lastmod(project.created_at)}\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>`,
     ),
   ]
 

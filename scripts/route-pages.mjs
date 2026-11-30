@@ -8,15 +8,26 @@
 //     M.Tech pages list them in the HTML. The browser then loads the live
 //     catalog as usual, so a project added later still shows up (and appears
 //     in the HTML from the next deploy).
-// netlify.toml serves these files for the public paths. dist/index.html
-// itself stays an empty shell for the signed-in pages, 404s and project
-// pages (which netlify/functions/project-preview.mjs fills in).
+// It also writes one page per active catalog project, to
+// dist/route-pages/project/<id>.html. netlify/functions/project-preview.mjs
+// serves that file for /project/<id> after checking the project is still
+// active; a project added since the last deploy gets the empty shell with
+// its title and description instead, until the next deploy.
+// netlify.toml serves the other files for the public paths. dist/index.html
+// itself stays an empty shell for the signed-in pages and 404s.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { loadEnv } from 'vite'
-import { PAGE_META, PRERENDERED_PAGES, SITE_URL, fullTitle } from '../src/lib/pageMeta.js'
+import {
+  PAGE_META,
+  PRERENDERED_PAGES,
+  SITE_URL,
+  fullTitle,
+  projectMeta,
+} from '../src/lib/pageMeta.js'
 
 const DIST = new URL('../dist/', import.meta.url)
 const OUT_DIR = new URL('route-pages/', DIST)
+const PROJECT_DIR = new URL('project/', OUT_DIR)
 const SERVER_ENTRY = new URL('../dist-ssr/entry-server.js', import.meta.url)
 
 const { render } = await import(SERVER_ENTRY)
@@ -60,7 +71,8 @@ async function loadCatalog() {
   }
 
   const url = new URL('/rest/v1/projects', supabaseUrl)
-  url.searchParams.set('select', 'id,title,degree_level,domain,abstract,tags')
+  // description is only for the project pages; the catalog JSON leaves it out.
+  url.searchParams.set('select', 'id,title,degree_level,domain,abstract,tags,description')
   url.searchParams.set('is_active', 'eq.true')
   url.searchParams.set('order', 'degree_level.asc,created_at.desc,title.asc')
 
@@ -87,14 +99,10 @@ if (!template.includes(ROOT)) {
   throw new Error(`index.html is missing ${ROOT}`)
 }
 
-const catalog = await loadCatalog()
-await mkdir(OUT_DIR, { recursive: true })
-
-for (const key of PRERENDERED_PAGES) {
-  const { path, title, description } = PAGE_META[key]
+// One page: the template with this page's details and prerendered content.
+function renderPage({ path, title, description }, initialData) {
   const pageTitle = fullTitle(title)
   const url = path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`
-  const initialData = catalog && CATALOG_PAGES.has(key) ? { catalog } : {}
 
   let html = template.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(pageTitle)}</title>`)
   html = replaceMeta(html, 'name="description"', description)
@@ -112,11 +120,35 @@ for (const key of PRERENDERED_PAGES) {
   const dataScript = Object.keys(initialData).length
     ? `<script id="initial-data" type="application/json">${scriptJson(initialData)}</script>\n    `
     : ''
-  html = html.replace(
+  return html.replace(
     ROOT,
     () => `${dataScript}<div id="root" data-prerendered-path="${escapeHtml(path)}">${appHtml}</div>`,
   )
+}
 
+const projects = await loadCatalog()
+// The catalog lists, without each project's full description.
+const catalog = projects?.map(({ description: _description, ...project }) => project) ?? null
+await mkdir(PROJECT_DIR, { recursive: true })
+
+for (const key of PRERENDERED_PAGES) {
+  const meta = PAGE_META[key]
+  const initialData = catalog && CATALOG_PAGES.has(key) ? { catalog } : {}
+  const html = renderPage(meta, initialData)
   await writeFile(new URL(`${key}.html`, OUT_DIR), html)
-  console.log(`route-pages: ${path} -> dist/route-pages/${key}.html (${Math.round(html.length / 1024)} kB)`)
+  console.log(`route-pages: ${meta.path} -> dist/route-pages/${key}.html (${Math.round(html.length / 1024)} kB)`)
+}
+
+for (const project of projects ?? []) {
+  // IDs come from the database as UUIDs; skip anything else rather than
+  // write it into a file name.
+  if (!/^[0-9a-f-]{36}$/i.test(project.id)) {
+    console.warn(`route-pages: skipping project with unexpected id ${JSON.stringify(project.id)}`)
+    continue
+  }
+  const html = renderPage(projectMeta(project), { project })
+  await writeFile(new URL(`${project.id}.html`, PROJECT_DIR), html)
+}
+if (projects?.length) {
+  console.log(`route-pages: ${projects.length} project pages -> dist/route-pages/project/`)
 }
