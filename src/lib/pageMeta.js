@@ -11,12 +11,29 @@ export function fullTitle(title) {
   return title ? `${title} | ${SITE_NAME}` : SITE_NAME
 }
 
+// Link-preview image (1200x630, in public/) for pages that don't set their
+// own `image` and `imageAlt`. index.html carries the same defaults.
+export const DEFAULT_SHARE_IMAGE = {
+  image: '/og-home.png',
+  imageAlt:
+    'Vaishnavi Technologies, Kakinada: CSE projects for B.Tech, M.Tech and Ph.D. students, and websites, web apps and IT consulting for businesses. Call or WhatsApp 99895 72748.',
+}
+
+// Each page: path, title and description for search results. Optional:
+// shareTitle and shareDescription for link previews when they should differ
+// from the search ones, and image and imageAlt for a page's own preview image.
 export const PAGE_META = {
   home: {
     path: '/',
     title: 'B.Tech, M.Tech & PhD CSE Projects in Kakinada',
     description:
       'Final year B.Tech and M.Tech CSE projects and PhD research guidance in Kakinada: source code, report, PPT and viva preparation. Projects from ₹1,500.',
+    // Link previews (WhatsApp, Facebook, LinkedIn) cover both halves of the
+    // business; the search title and description above stay on what
+    // students search for.
+    shareTitle: 'CSE Projects, Websites & IT Consulting in Kakinada',
+    shareDescription:
+      'B.Tech, M.Tech and PhD project and research mentorship with code, report, PPT and viva preparation, plus websites, web apps and IT consulting for businesses.',
   },
   catalog: {
     path: '/catalog',
@@ -54,6 +71,9 @@ export const PAGE_META = {
     title: 'Website Development & IT Consulting in Kakinada',
     description:
       'Website development, custom software and web apps, AI and cloud solutions, and technology consulting for businesses in Kakinada. Quoted per project.',
+    image: '/og-business.png',
+    imageAlt:
+      'Vaishnavi Technologies, Kakinada: websites and software built for your business. Websites and web apps, custom software, AI and cloud solutions, IT consulting. Call or WhatsApp 99895 72748.',
   },
   phd: {
     path: '/phd-research-guidance',

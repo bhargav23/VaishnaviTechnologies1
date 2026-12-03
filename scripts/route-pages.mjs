@@ -18,6 +18,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { loadEnv } from 'vite'
 import {
+  DEFAULT_SHARE_IMAGE,
   PAGE_META,
   PRERENDERED_PAGES,
   SITE_URL,
@@ -100,17 +101,26 @@ if (!template.includes(ROOT)) {
 }
 
 // One page: the template with this page's details and prerendered content.
-function renderPage({ path, title, description }, initialData) {
+function renderPage(meta, initialData) {
+  const { path, title, description } = meta
   const pageTitle = fullTitle(title)
   const url = path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`
+  // Link previews: the page's own share text and image, if it has them.
+  const shareTitle = fullTitle(meta.shareTitle ?? title)
+  const shareDescription = meta.shareDescription ?? description
+  const image = meta.image ?? DEFAULT_SHARE_IMAGE.image
+  const imageAlt = meta.imageAlt ?? DEFAULT_SHARE_IMAGE.imageAlt
 
   let html = template.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(pageTitle)}</title>`)
   html = replaceMeta(html, 'name="description"', description)
-  html = replaceMeta(html, 'property="og:title"', pageTitle)
-  html = replaceMeta(html, 'property="og:description"', description)
+  html = replaceMeta(html, 'property="og:title"', shareTitle)
+  html = replaceMeta(html, 'property="og:description"', shareDescription)
   html = replaceMeta(html, 'property="og:url"', url)
-  html = replaceMeta(html, 'name="twitter:title"', pageTitle)
-  html = replaceMeta(html, 'name="twitter:description"', description)
+  html = replaceMeta(html, 'property="og:image"', `${SITE_URL}${image}`)
+  html = replaceMeta(html, 'property="og:image:alt"', imageAlt)
+  html = replaceMeta(html, 'name="twitter:title"', shareTitle)
+  html = replaceMeta(html, 'name="twitter:description"', shareDescription)
+  html = replaceMeta(html, 'name="twitter:image"', `${SITE_URL}${image}`)
   html = html.replace(
     '</head>',
     `  <link rel="canonical" href="${escapeHtml(url)}" />\n  </head>`,
