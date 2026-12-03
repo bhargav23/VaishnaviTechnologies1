@@ -11,6 +11,15 @@
 [context.production.environment]
   VITE_GA_MEASUREMENT_ID = "G-QKKTV0W3FL"
 
+# One address for the whole site: www.vaishnavitech.in moves to
+# vaishnavitech.in, so search engines don't see two copies of every page.
+# Must stay the first rule.
+[[redirects]]
+  from = "https://www.vaishnavitech.in/*"
+  to = "https://vaishnavitech.in/:splat"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/sitemap.xml"
   to = "/.netlify/functions/sitemap"
@@ -28,7 +37,8 @@
 # scripts/route-pages.mjs at build time). Keep in sync with PRERENDERED_PAGES
 # in src/lib/pageMeta.js. The home page rule needs force = true because
 # dist/index.html exists; index.html itself stays the empty app shell that
-# the signed-in pages, 404s and project pages use.
+# the signed-in pages and 404s use. Project pages are prerendered too, under
+# /route-pages/project/, and served by the project-preview function above.
 [[redirects]]
   from = "/"
   to = "/route-pages/home.html"

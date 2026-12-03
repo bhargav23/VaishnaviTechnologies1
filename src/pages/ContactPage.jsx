@@ -2,10 +2,14 @@ import { Link } from 'react-router-dom'
 import { HoneypotField, PhoneField } from '../components/FormFields.jsx'
 import { ArrowRightIcon, ClockIcon, MailIcon, PhoneIcon, WhatsAppIcon } from '../components/Icons.jsx'
 import { useContactForm } from '../hooks/useContactForm.js'
+import { StructuredData } from '../components/StructuredData.jsx'
 import { useDocumentMeta } from '../hooks/useDocumentMeta.js'
 import { PAGE_META } from '../lib/pageMeta.js'
 import { trackContactClick } from '../lib/analytics.js'
 import { BUSINESS, CONTACT, whatsappUrl } from '../lib/constants.js'
+import { breadcrumbSchema, graph } from '../lib/structuredData.js'
+
+const structuredData = graph(breadcrumbSchema([['Contact', PAGE_META.contact.path]]))
 
 export function ContactPage() {
   useDocumentMeta(PAGE_META.contact)
@@ -13,6 +17,7 @@ export function ContactPage() {
 
   return (
     <>
+      <StructuredData data={structuredData} />
       <section className="split-layout">
         <div className="split-intro">
           <div className="intro-heading">
